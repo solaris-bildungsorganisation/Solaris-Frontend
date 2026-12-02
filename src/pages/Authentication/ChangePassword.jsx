@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   MemoryRouter,
   useInRouterContext,
@@ -6,9 +6,8 @@ import {
 } from 'react-router-dom';
 import AuthLayout from '../../components/AuthLayout';
 import PasswordField from '../../components/PasswordField';
-import PasswordStrength, {
-  getPasswordChecks,
-} from '../../components/PasswordStrength';
+import PasswordStrength from '../../components/PasswordStrength';
+import { getPasswordChecks } from '../../components/passwordChecks';
 import PrimaryButton from '../../components/PrimaryButton';
 import PATHS from '../../routes/paths';
 

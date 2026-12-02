@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import {
   MemoryRouter,
   useInRouterContext,
@@ -12,6 +12,7 @@ import PATHS from '../../routes/paths';
 import verifyEmailIllustration from '../../assets/image.svg';
 
 import './VerifyEmail.css';
+import { AuthFlowContext } from './AuthFlowContext';
 
 // TEMPORARY: remove or set DEV_BYPASS to false before production.
 const DEV_BYPASS = true;
@@ -20,11 +21,6 @@ const DEV_CODE = "000000";
 const OTP_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 60;
 const DEFAULT_EMAIL = 'username@gmail.com';
-
-export const AuthFlowContext = createContext({
-  email: '',
-  setEmail: () => {},
-});
 
 /**
  * Solaris Education - Step 3: "Verify Your Email Address" Page (/verify-email)
@@ -109,7 +105,7 @@ function VerifyEmailContent({
       } else {
         navigate(PATHS.CHANGE_PASSWORD, { state: { email: resolvedEmail } });
       }
-    } catch (err) {
+    } catch {
       setStatus('error');
       setError('Invalid code. Please try again.');
       setOtpValues(Array(OTP_LENGTH).fill(''));

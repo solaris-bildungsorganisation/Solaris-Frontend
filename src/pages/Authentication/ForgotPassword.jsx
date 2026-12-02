@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import { useContext, useState } from 'react';
 import {
   Link,
   MemoryRouter,
@@ -8,7 +8,7 @@ import {
 import AuthLayout from '../../components/AuthLayout';
 import InputField from '../../components/InputField';
 import PrimaryButton from '../../components/PrimaryButton';
-import { AuthFlowContext } from './VerifyEmail';
+import { AuthFlowContext } from './AuthFlowContext';
 import PATHS from '../../routes/paths';
 
 import shieldKeyIllustration from '../../assets/image (1).svg';

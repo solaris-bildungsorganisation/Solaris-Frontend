@@ -1,4 +1,3 @@
-import React from 'react';
 
 /**
  * Shared full-width primary dark-navy gradient button used across
