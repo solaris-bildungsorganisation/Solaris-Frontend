@@ -1,4 +1,3 @@
-import React from 'react';
 import { SolarisLogo } from '../../components/SpaceElements';
 import './Page4.css';
 

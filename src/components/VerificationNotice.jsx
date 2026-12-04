@@ -1,4 +1,3 @@
-import React from 'react';
 
 /**
  * Conditional verification code notice banner displayed after successful form submission.

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Link,
   MemoryRouter,
@@ -21,7 +21,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /**
  * Solaris Education - Step 1: "Log In" Page (/login)
  * Links to /forgot-password ("Forgot password?") and /signup ("Sign up").
- * Submitting "Log In" navigates to / (PATHS.ROOT).
+ * Submitting "Log In" navigates to the dashboard (PATHS.DASHBOARD).
  */
 function LoginContent({ onLogin }) {
   const navigate = useNavigate();
@@ -78,7 +78,7 @@ function LoginContent({ onLogin }) {
       if (onLogin) {
         onLogin(email.trim());
       }
-      navigate(PATHS.ROOT);
+      navigate(PATHS.DASHBOARD);
     } finally {
       setIsSubmitting(false);
     }

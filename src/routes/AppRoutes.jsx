@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -10,9 +10,8 @@ import {
 import PATHS from './paths';
 import Login from '../pages/Authentication/Login';
 import CreateAccount from '../pages/Authentication/CreateAccount';
-import VerifyEmail, {
-  AuthFlowContext,
-} from '../pages/Authentication/VerifyEmail';
+import VerifyEmail from '../pages/Authentication/VerifyEmail';
+import { AuthFlowContext } from '../pages/Authentication/AuthFlowContext';
 import ChangePassword from '../pages/Authentication/ChangePassword';
 import PasswordChanged from '../pages/Authentication/PasswordChanged';
 import ForgotPassword from '../pages/Authentication/ForgotPassword';
@@ -20,6 +19,12 @@ import Page1 from '../pages/page1/Page1';
 import Page2 from '../pages/page2/Page2';
 import Page3 from '../pages/page3/Page3';
 import Page4 from '../pages/page4/Page4';
+import {
+  DashboardHomeRoute,
+  AdminProfileRoute,
+  AllUsersRoute,
+  VerificationRequestsRoute,
+} from './DashboardRoutes';
 import '../App.css';
 
 const SOLARIS_FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
@@ -34,10 +39,6 @@ const SOLARIS_FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 
 export function NotFoundShowcase({ initialPage = 1 }) {
   const [activePage, setActivePage] = useState(initialPage);
   const [lang, setLang] = useState('en');
-
-  useEffect(() => {
-    setActivePage(initialPage);
-  }, [initialPage]);
 
   useEffect(() => {
     document.title =
@@ -132,12 +133,16 @@ export function RouteTree() {
         <Route path={PATHS.CHANGE_PASSWORD} element={<ChangePassword />} />
         <Route path={PATHS.PASSWORD_CHANGED} element={<PasswordChanged />} />
         <Route path={PATHS.FORGOT_PASSWORD} element={<ForgotPassword />} />
-        <Route path={PATHS.NOT_FOUND} element={<NotFoundShowcase initialPage={1} />} />
-        <Route path={PATHS.PAGE_1} element={<NotFoundShowcase initialPage={1} />} />
-        <Route path={PATHS.PAGE_2} element={<NotFoundShowcase initialPage={2} />} />
-        <Route path={PATHS.PAGE_3} element={<NotFoundShowcase initialPage={3} />} />
-        <Route path={PATHS.PAGE_4} element={<NotFoundShowcase initialPage={4} />} />
-        <Route path="*" element={<NotFoundShowcase initialPage={1} />} />
+        <Route path={PATHS.DASHBOARD} element={<DashboardHomeRoute />} />
+        <Route path={PATHS.DASHBOARD_PROFILE} element={<AdminProfileRoute />} />
+        <Route path={PATHS.DASHBOARD_USERS} element={<AllUsersRoute />} />
+        <Route path={PATHS.DASHBOARD_VERIFICATION} element={<VerificationRequestsRoute />} />
+        <Route path={PATHS.NOT_FOUND} element={<NotFoundShowcase key={1} initialPage={1} />} />
+        <Route path={PATHS.PAGE_1} element={<NotFoundShowcase key={1} initialPage={1} />} />
+        <Route path={PATHS.PAGE_2} element={<NotFoundShowcase key={2} initialPage={2} />} />
+        <Route path={PATHS.PAGE_3} element={<NotFoundShowcase key={3} initialPage={3} />} />
+        <Route path={PATHS.PAGE_4} element={<NotFoundShowcase key={4} initialPage={4} />} />
+        <Route path="*" element={<NotFoundShowcase key={1} initialPage={1} />} />
       </Routes>
     </AuthFlowContext.Provider>
   );

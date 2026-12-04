@@ -1,4 +1,3 @@
-import React from 'react';
 
 /**
  * Reusable InputField component with label, left icon, input,
