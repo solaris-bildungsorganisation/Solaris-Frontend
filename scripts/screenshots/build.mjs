@@ -13,9 +13,23 @@ await build({
   loader: { '.png': 'dataurl', '.otf': 'dataurl', '.svg': 'dataurl' },
   define: { 'process.env.NODE_ENV': '"production"' },
   nodePaths: [process.env.NODE_PATH].filter(Boolean),
+  // Vite's `?raw` suffix: inline the file contents as a string.
+  plugins: [{
+    name: 'vite-raw',
+    setup(b) {
+      b.onResolve({ filter: /\?raw$/ }, (args) => ({
+        path: path.resolve(args.resolveDir, args.path.replace(/\?raw$/, '')),
+        namespace: 'raw',
+      }));
+      b.onLoad({ filter: /.*/, namespace: 'raw' }, (args) => ({
+        contents: `export default ${JSON.stringify(fs.readFileSync(args.path, 'utf8'))}`,
+        loader: 'js',
+      }));
+    },
+  }],
 });
 const files = [];
-(function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p) : /\.(jsx?|html)$/.test(f) && files.push(p); } })('src/dashboard');
+(function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p) : /\.(jsx?|html)$/.test(f) && files.push(p); } })('src');
 const cands = new Set();
 for (const f of files) for (const m of fs.readFileSync(f, 'utf8').matchAll(/[^\s"'`{}<>]+/g)) cands.add(m[0]);
 const base = path.dirname(require.resolve('tailwindcss/package.json'));

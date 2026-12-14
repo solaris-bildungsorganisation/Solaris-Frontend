@@ -29,21 +29,69 @@ npm run lint      # must stay at 0 errors
 
 ```
 src/
-  components/        shared auth UI (inputs, OTP, password strength, layout)
-  pages/             auth pages + 404 showcase pages
-  dashboard/
-    DashboardLayout.jsx   sidebar (3 themes), top bar (language / user menus), footer
-    pages/                DashboardHome, AdminProfile, AllUsers, VerificationRequests
-    ui.jsx                badges, flags, checkbox, toggle, row menu, pagination
-    charts.jsx            enrollment line, registration bars, participation donut, bubbles
-    art.jsx               avatars, space banner, map and modal illustrations (SVG)
-    data.js               static mock data mirroring the Figma frames
-    styles.js             shared class constants (buttons, menu box, table cell, themes)
-    hooks.js              useDismiss (outside click / Escape for popovers)
-  routes/            paths.js, AppRoutes.jsx, DashboardRoutes.jsx
-scripts/screenshots/ renders every dashboard scene to PNG (see below)
-docs/screenshots/    latest renders of the dashboard scenes
+  app/                 application shell (entry, router, route wiring)
+    App.jsx
+    router/
+      AppRoutes.jsx        BrowserRouter wrapper
+      RouteTree.jsx        route table + AuthFlowContext provider
+      DashboardPage.jsx    dashboard page wiring (theme/navigate/modal)
+      NotFoundShowcase.jsx 404 variant rotation
+  features/            one folder per product area (page + components + utils)
+    auth/              login, signup, verification, password recovery
+      components/      inputs, OTP, password strength
+      context/         AuthFlowContext (email shared across auth steps)
+      hooks/           useOtpInput
+      pages/           the six auth screens
+      utils/           email, password checks
+      constants.js     feature flags, OTP/dev values
+    dashboard/         dashboard home screen
+      components/      Calendar
+      pages/           DashboardHome
+      constants.js     WEEKDAYS, CARD, NEUMORPH, LINK
+    users/             user management screens
+      components/      PageHead, Person, Toolbar, SearchBox, Chip, FiltersBtn
+      pages/           AllUsers, VerificationRequests
+      constants.js     CARD, USER_STATS, FILTERS
+    profile/           admin profile screen
+      components/      CardHead, Row, Social, Tag, CloseX, modals
+      hooks/           useEscape
+      pages/           AdminProfile
+      constants.js     CARD, TEAL
+    not-found/         404 showcase
+      components/      space artwork (one component per file) + CSS
+      pages/           Page1–Page4
+  layout/              page chrome shared across screens
+    AuthLayout.jsx     auth split-screen wrapper (+ AuthLayout.css)
+    LanguageSelect.jsx  language pill used by AuthLayout
+    DashboardLayout.jsx page shell (Sidebar + Topbar + Footer)
+    Sidebar.jsx        sidebar nav
+    NavItem.jsx        one sidebar entry
+    Topbar.jsx         header: breadcrumb, search, language/user menus
+    Footer.jsx         dashboard footer
+    LanguageMenu.jsx   language dropdown
+    UserMenu.jsx       account dropdown
+    dashboardTheme.js  per-theme class strings + logos
+    languages.js       language list
+    index.js           public entry point
+  shared/              feature-agnostic building blocks
+    components/        icons/, art/, charts/, ui/ (barrels per folder)
+    constants/         route paths, class-name constants
+    data/              static mock data split by topic (+ index.js barrel)
+    hooks/             useDismiss (outside click / Escape for popovers)
+    utils/             rng, smoothPath, iconSources
+  assets/              icons/ (static + set/ inline SVGs), images/, fonts/
+  styles/              global stylesheet (Tailwind + @font-face)
+  main.jsx
+scripts/screenshots/   renders every dashboard scene to PNG (see below)
+docs/screenshots/      latest renders of the dashboard scenes
+docs/documentation/    architecture, shared modules, and asset conventions
 ```
+
+Every `.jsx` file exports a single component; helpers live in `utils/`, stateful
+helpers in `hooks/`, and fixed content in `constants.js` or `data/` modules.
+
+See [`docs/documentation/`](docs/documentation/README.md) for the detailed
+architecture notes.
 
 ## Dashboard screenshots
 
