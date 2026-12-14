@@ -1,8 +1,7 @@
 import { createRoot } from 'react-dom/client';
-import DashboardHome from '../../src/dashboard/pages/DashboardHome';
-import AdminProfile, { DeactivatedModal, WelcomeModal } from '../../src/dashboard/pages/AdminProfile';
-import AllUsers from '../../src/dashboard/pages/AllUsers';
-import VerificationRequests from '../../src/dashboard/pages/VerificationRequests';
+import { DashboardHome } from '../../src/features/dashboard';
+import { AdminProfile, DeactivatedModal, WelcomeModal } from '../../src/features/profile';
+import { AllUsers, VerificationRequests } from '../../src/features/users';
 
 const SCENES = {
   'dashboard-dark': () => <DashboardHome theme="dark" />,
