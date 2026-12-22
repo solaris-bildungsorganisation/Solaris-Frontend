@@ -16,6 +16,7 @@ export const NAV_SECTIONS = [
         icon: 'users',
         children: [
           { id: 'all-users', label: 'All Users', path: '/dashboard/users' },
+          { id: 'add-user', label: 'Add User', path: '/dashboard/users/add' },
           {
             id: 'verification-requests',
             label: 'Verification Requests',

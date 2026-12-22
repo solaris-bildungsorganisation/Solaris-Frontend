@@ -12,6 +12,7 @@ export const PATHS = {
   DASHBOARD: '/dashboard',
   DASHBOARD_PROFILE: '/dashboard/profile',
   DASHBOARD_USERS: '/dashboard/users',
+  DASHBOARD_ADD_USER: '/dashboard/users/add',
   DASHBOARD_VERIFICATION: '/dashboard/users/verification',
   NOT_FOUND: '/404',
   PAGE_1: '/page1',

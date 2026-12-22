@@ -47,6 +47,7 @@ export function RouteTree() {
         <Route path={PATHS.DASHBOARD} element={<DashboardPage page="dashboard" />} />
         <Route path={PATHS.DASHBOARD_PROFILE} element={<DashboardPage page="profile" />} />
         <Route path={PATHS.DASHBOARD_USERS} element={<DashboardPage page="users" />} />
+        <Route path={PATHS.DASHBOARD_ADD_USER} element={<DashboardPage page="add-user" />} />
         <Route path={PATHS.DASHBOARD_VERIFICATION} element={<DashboardPage page="verification" />} />
         <Route path={PATHS.NOT_FOUND} element={<NotFoundShowcase key={1} initialPage={1} />} />
         <Route path={PATHS.PAGE_1} element={<NotFoundShowcase key={1} initialPage={1} />} />
