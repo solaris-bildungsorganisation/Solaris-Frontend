@@ -1,5 +1,8 @@
+
 import { useContext, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+
 import { AuthLayout } from '../../../layout';
 import InputField from '../components/InputField';
 import PrimaryButton from '../components/PrimaryButton';
@@ -12,7 +15,6 @@ import shieldKeyIllustration from '../../../assets/images/image (1).svg';
 import emailIcon from '../../../assets/icons/mail (1).svg';
 
 import './PasswordRecovery.css';
-
 /**
  * Solaris Education - "Forgot Password?" Page (/forgot-password)
  * Navigates to /verify-email with email in router state on "Continue".
@@ -23,6 +25,7 @@ function ForgotPassword({ onContinue }) {
 
   const [email, setEmail] = useState('');
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const clearFieldError = (field) => {
@@ -39,9 +42,9 @@ function ForgotPassword({ onContinue }) {
     const nextErrors = {};
 
     if (!email.trim()) {
-      nextErrors.email = 'Email address is required.';
+      nextErrors.email = 'حقل البريد الإلكتروني مطلوب.';
     } else if (!isValidEmail(email)) {
-      nextErrors.email = 'Please enter a valid email address.';
+      nextErrors.email = 'يرجى إدخال بريد إلكتروني صحيح.';
     }
 
     return nextErrors;
@@ -50,8 +53,11 @@ function ForgotPassword({ onContinue }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    setSubmitError('');
+
     if (ENABLE_VALIDATION) {
       const validationErrors = validateForm();
+
       if (Object.keys(validationErrors).length > 0) {
         setErrors(validationErrors);
         return;
@@ -64,10 +70,20 @@ function ForgotPassword({ onContinue }) {
     try {
       const trimmedEmail = email.trim();
 
-      // TODO: call forgot-password API
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      const response = await axios.post(
+        `http://127.0.0.1:8000/api/v1/auth/forgot-password`,
+        {
+          identifier: trimmedEmail,
+        },
+        {
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+        }
+      );
 
-      if (authContext?.setEmail && trimmedEmail) {
+      if (authContext?.setEmail) {
         authContext.setEmail(trimmedEmail);
       }
 
@@ -76,8 +92,46 @@ function ForgotPassword({ onContinue }) {
       }
 
       navigate(PATHS.VERIFY_EMAIL, {
-        state: { email: trimmedEmail || undefined },
+        state: {
+          email: trimmedEmail,
+          identifier: trimmedEmail,
+          purpose: 'password_reset',
+          message: response.data?.message,
+        },
       });
+
+    } catch (error) {
+      console.error('Forgot password error:', error);
+
+      const status = error.response?.status;
+      const responseData = error.response?.data;
+
+      if (status === 422) {
+        const serverErrors = responseData?.errors || {};
+        const nextErrors = {};
+
+        if (serverErrors.identifier) {
+          nextErrors.email = serverErrors.identifier[0];
+        }
+
+        setErrors(nextErrors);
+
+        setSubmitError(
+          responseData?.message || 'يرجى التحقق من البيانات المدخلة.'
+        );
+
+      } else if (status === 429) {
+        setSubmitError(
+          'عدد كبير جداً من المحاولات. يرجى المحاولة لاحقاً.'
+        );
+
+      } else {
+        setSubmitError(
+          responseData?.message ||
+          'تعذر الاتصال بالخادم. يرجى المحاولة مرة أخرى.'
+        );
+      }
+
     } finally {
       setIsSubmitting(false);
     }
@@ -86,7 +140,7 @@ function ForgotPassword({ onContinue }) {
   return (
     <AuthLayout contentClassName="recovery-card">
       <div className="auth-step-content">
-        {/* 1. Shield-with-key Illustration (~135px wide, centered) */}
+
         <div className="auth-illustration-wrapper">
           <img
             src={shieldKeyIllustration}
@@ -95,15 +149,12 @@ function ForgotPassword({ onContinue }) {
           />
         </div>
 
-        {/* 2. Heading */}
         <h2 className="auth-step-heading">Forgot Password?</h2>
 
-        {/* 3. Description */}
         <p className="auth-step-description">
           Please enter your email to reset your password
         </p>
 
-        {/* 4–6. Forgot Password Form */}
         <form
           className="recovery-form recovery-form--forgot"
           onSubmit={handleSubmit}
@@ -118,6 +169,7 @@ function ForgotPassword({ onContinue }) {
             onChange={(e) => {
               setEmail(e.target.value);
               clearFieldError('email');
+              setSubmitError('');
             }}
             placeholder="Enter your email"
             autoComplete="email"
@@ -126,23 +178,28 @@ function ForgotPassword({ onContinue }) {
             disabled={isSubmitting}
           />
 
-          {/* 5. Remember your password? Log in */}
+          {submitError && (
+            <p className="recovery-error" role="alert">
+              {submitError}
+            </p>
+          )}
+
           <div className="remember-password-row">
             <span className="remember-password-text">
               Remember your password?
             </span>
+
             <Link to={PATHS.LOGIN} className="remember-login-link">
               Log in
             </Link>
           </div>
 
-          {/* 6. Primary Gradient Button */}
           <PrimaryButton
             type="submit"
             className="recovery-submit-btn"
             disabled={isSubmitting}
           >
-            {isSubmitting ? 'Continuing...' : 'Continue'}
+            {isSubmitting ? 'Sending...' : 'Continue'}
           </PrimaryButton>
         </form>
       </div>

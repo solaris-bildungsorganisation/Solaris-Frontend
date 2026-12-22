@@ -11,7 +11,7 @@ import { AuthFlowContext } from '../context/AuthFlowContext';
 import { ENABLE_VALIDATION } from '../constants';
 import { isValidEmail } from '../utils/email';
 import PATHS from '../../../shared/constants/paths';
-
+import axios from 'axios';
 import userIcon from '../../../assets/icons/mail.svg';
 import emailIcon from '../../../assets/icons/mail (1).svg';
 
@@ -37,7 +37,7 @@ function CreateAccount({ onAccountCreated }) {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showVerificationNotice, setShowVerificationNotice] = useState(false);
-
+  const [submitError, setSubmitError] = useState('');
   const clearFieldError = (field) => {
     if (errors[field]) {
       setErrors((prev) => {
@@ -84,48 +84,123 @@ function CreateAccount({ onAccountCreated }) {
     return nextErrors;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setShowVerificationNotice(false);
+  
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setShowVerificationNotice(false);
+  setSubmitError('');
 
-    if (ENABLE_VALIDATION) {
-      const validationErrors = validateForm();
-      if (Object.keys(validationErrors).length > 0) {
-        setErrors(validationErrors);
-        return;
-      }
+  if (ENABLE_VALIDATION) {
+    const validationErrors = validateForm();
+
+    const nameParts = fullName.trim().split(/\s+/);
+
+    if (nameParts.length < 2) {
+      validationErrors.fullName = 'Please enter your first and last name.';
     }
 
-    setErrors({});
-    setIsSubmitting(true);
-
-    try {
-      const trimmedEmail = email.trim();
-
-      // TODO: call API to register the user account
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      setShowVerificationNotice(true);
-
-      if (authContext?.setEmail && trimmedEmail) {
-        authContext.setEmail(trimmedEmail);
-      }
-
-      if (onAccountCreated) {
-        onAccountCreated(trimmedEmail);
-      } else {
-        navigate(PATHS.VERIFY_EMAIL, {
-          state: { email: trimmedEmail || undefined },
-        });
-      }
-    } finally {
-      setIsSubmitting(false);
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
     }
-  };
+  }
+
+  setErrors({});
+  setIsSubmitting(true);
+
+  try {
+    const nameParts = fullName.trim().split(/\s+/);
+
+    const payload = {
+      first_name: nameParts[0],
+      last_name: nameParts.slice(1).join(' '),
+      email: email.trim(),
+      account_type: 'academic_student',
+      password: password,
+      password_confirmation: confirmPassword,
+    };
+
+    const response = await axios.post(
+      `http://127.0.0.1:8000/api/v1/auth/register`,
+      payload,
+      {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+
+    const registeredEmail = response.data.data.email || email.trim();
+
+    if (authContext?.setEmail) {
+      authContext.setEmail(registeredEmail);
+    }
+
+    setShowVerificationNotice(true);
+
+    if (onAccountCreated) {
+      onAccountCreated(registeredEmail);
+    } else {
+      navigate(PATHS.VERIFY_EMAIL, {
+        state: { email: registeredEmail },
+      });
+    }
+
+  } catch (error) {
+    console.error('Registration error:', error);
+
+    if (error.response?.status === 422) {
+      const serverErrors = error.response.data.errors || {};
+      const nextErrors = {};
+
+      if (serverErrors.first_name || serverErrors.last_name) {
+        nextErrors.fullName =
+          serverErrors.first_name?.[0] ||
+          serverErrors.last_name?.[0];
+      }
+
+      if (serverErrors.email) {
+        nextErrors.email = serverErrors.email[0];
+      }
+
+      if (serverErrors.password) {
+        nextErrors.password = serverErrors.password[0];
+      }
+
+      if (serverErrors.password_confirmation) {
+        nextErrors.confirmPassword =
+          serverErrors.password_confirmation[0];
+      }
+
+      setErrors(nextErrors);
+
+      setSubmitError(
+        error.response.data.message || 'Please check your information.'
+      );
+
+    } else {
+      setSubmitError(
+        error.response?.data?.message ||
+        'Something went wrong. Please try again.'
+      );
+    }
+
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
 
   return (
     <AuthLayout>
       {/* Heading & Subtitle */}
       <header className="form-header">
+        {submitError && (
+  <p className="field-error" role="alert">
+    {submitError}
+  </p>
+)}
         <h2 className="form-title">Create Your Account</h2>
         <p className="form-subtitle">
           Create your account and take the first step toward new opportunities.

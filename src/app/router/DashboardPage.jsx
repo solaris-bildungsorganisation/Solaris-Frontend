@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DashboardHome } from '../../features/dashboard';
 import { AdminProfile } from '../../features/profile';
-import { AllUsers, VerificationRequests } from '../../features/users';
+import { AddUser, AllUsers, VerificationRequests } from '../../features/users';
 import { SIDEBAR_THEMES } from '../../shared/constants/styles';
 import { readStoredTheme, THEME_KEY } from './readStoredTheme';
 
@@ -10,6 +10,7 @@ const PAGES = {
   dashboard: DashboardHome,
   profile: AdminProfile,
   users: AllUsers,
+  'add-user': AddUser,
   verification: VerificationRequests,
 };
 
